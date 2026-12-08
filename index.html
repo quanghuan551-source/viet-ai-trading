@@ -1,107 +1,23 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080b10">
-<title>VIET AI TRADING — Auto Paper</title>
-<style>
-:root{--bg:#080b10;--panel:#121923;--panel2:#0d131c;--line:#283447;--gold:#e4bd5e;--muted:#91a0b5;--green:#32c48d;--red:#ff6677;--white:#f4f6fa}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{position:sticky;top:0;background:#090d13f2;border-bottom:1px solid var(--line);padding:17px 16px;z-index:2;display:flex;justify-content:space-between;align-items:center}
-.brand{font-weight:900;letter-spacing:2px}.brand span{color:var(--gold)}.pill{font-size:11px;color:var(--gold);border:1px solid #80672f;border-radius:20px;padding:8px}
-main{max-width:900px;margin:auto;padding:16px 14px 40px}.notice{background:#241d10;border:1px solid #80672f;color:#f4d995;border-radius:13px;padding:13px;line-height:1.55;margin-bottom:15px}
-h1{font-size:25px;margin:12px 0 5px}h2{font-size:18px;margin:0 0 13px}.sub{color:var(--muted);margin:0 0 17px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px}
-.k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.v{font-size:23px;font-weight:800;margin:8px 0}.muted{color:var(--muted)}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}
-button{border:0;border-radius:11px;padding:13px 15px;font-weight:750;font-size:14px;cursor:pointer}
-.primary{background:linear-gradient(135deg,#f1d27d,#c99a37);color:#17130a}.secondary{background:#202b3a;color:var(--white);border:1px solid #39485e}.danger{background:#3a1c25;color:#ff9eaa;border:1px solid #71313e}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
-.statline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #222d3c}.statline:last-child{border:0}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #263244}th{color:var(--muted);font-weight:600}
-.tag{font-size:11px;border-radius:15px;padding:4px 8px;background:#1e2a38;color:#b9c8db}.tag.buy{color:var(--green);background:#123126}.tag.sell{color:#ff9ba7;background:#351a23}
-input{width:100%;background:#0b1119;color:white;border:1px solid #344256;border-radius:9px;padding:11px;margin:6px 0 12px}
-label{color:var(--muted);font-size:12px}.small{font-size:12px;line-height:1.5;color:var(--muted)}
-.status{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8792a2;margin-right:6px}.status.on{background:var(--green);box-shadow:0 0 9px var(--green)}
-.section{margin-top:20px}.empty{color:var(--muted);padding:15px 0;text-align:center}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-</style></head>
-<body>
-<header><div class="brand">VIET <span>AI</span> TRADING</div><div class="pill">AUTO PAPER · TIỀN ẢO</div></header>
-<main>
-<div class="notice"><b>CHẾ ĐỘ MÔ PHỎNG AN TOÀN</b><br>Giá và giao dịch trong phiên bản này là dữ liệu giả lập để thử bộ máy tự động. Chưa kết nối SSI, chưa dùng giá thị trường thật và tuyệt đối không gửi lệnh thật.</div>
-<h1>AI Paper Trading</h1><p class="sub">Tự quét · tự vào/thoát lệnh mô phỏng · giới hạn rủi ro</p>
-<div class="grid">
- <div class="card"><div class="k">Tổng tài sản mô phỏng</div><div class="v" id="equity">3.000.000 ₫</div><div class="small">Tiền mặt + giá trị vị thế</div></div>
- <div class="card"><div class="k">Tiền mặt</div><div class="v" id="cash">3.000.000 ₫</div><div class="small">Vốn ban đầu 3 triệu</div></div>
- <div class="card"><div class="k">Lãi / lỗ</div><div class="v" id="pnl">0 ₫</div><div class="small">Đã trừ phí mô phỏng</div></div>
- <div class="card"><div class="k">Vị thế đang mở</div><div class="v" id="count">0 / 3</div><div class="small">Tối đa 3 mã</div></div>
-</div>
-<div class="card">
- <h2>Điều khiển hệ thống</h2>
- <div class="statline"><span>Trạng thái AI</span><b id="aiState"><span class="status"></span>Đang tắt</b></div>
- <div class="statline"><span>Giới hạn lỗ trong ngày</span><b>30.000 ₫</b></div>
- <div class="statline"><span>Ngưỡng dừng toàn tài khoản</span><b>150.000 ₫ (5%)</b></div>
- <div class="statline"><span>Rủi ro tối đa mỗi lệnh</span><b>15.000 ₫</b></div>
- <div class="statline"><span>Tiền mặt dự phòng</span><b>50%</b></div>
- <div class="actions" style="margin-top:14px"><button class="primary" id="start">BẬT AI TỰ GIAO DỊCH</button><button class="danger" id="stop">DỪNG AI</button></div>
- <p class="small">AI chỉ hoạt động khi trang đang mở. Đây là chiến lược quy tắc minh họa, không phải mô hình AI đã huấn luyện.</p>
-</div>
-<div class="card section">
- <h2>Thiết lập rủi ro</h2>
- <div class="grid">
-  <div><label>Vốn ban đầu (VNĐ)</label><input id="capital" type="number" value="3000000" min="100000"></div>
-  <div><label>Lỗ tối đa/ngày (VNĐ)</label><input id="dailyLimit" type="number" value="30000" min="5000"></div>
-  <div><label>Cắt lỗ (%)</label><input id="stopLoss" type="number" value="3" min="0.5" max="10" step=".5"></div>
-  <div><label>Chốt lời (%)</label><input id="takeProfit" type="number" value="6" min="1" max="20" step=".5"></div>
- </div>
- <button class="secondary" id="apply">ÁP DỤNG & ĐẶT LẠI TÀI KHOẢN</button>
- <p class="small">Thay đổi vốn sẽ xóa vị thế và lịch sử mô phỏng hiện tại.</p>
-</div>
-<div class="card section">
- <h2>Danh mục mô phỏng</h2><div id="positions" class="empty">Chưa có vị thế. Bật AI để chạy thử.</div>
-</div>
-<div class="card section">
- <h2>Thị trường giả lập</h2><p class="small">Các giá dưới đây được tạo nội bộ, không phản ánh giá SSI hoặc giá thực tế.</p>
- <div style="overflow-x:auto"><table><thead><tr><th>Mã</th><th>Giá giả lập</th><th>RSI*</th><th>Tín hiệu</th></tr></thead><tbody id="market"></tbody></table></div>
-</div>
-<div class="card section">
- <h2>Nhật ký giao dịch</h2><div id="history" class="empty">Chưa có giao dịch.</div>
-</div>
-<div class="actions"><button class="secondary" id="export">TẢI NHẬT KÝ CSV</button><button class="danger" id="reset">XÓA & ĐẶT LẠI</button></div>
-<p class="small" style="margin-top:18px">* RSI ở đây chỉ là chỉ báo giả lập để kiểm tra luồng phần mềm. Phiên bản này chưa có dữ liệu lịch sử, phí/thuế chính xác, khớp lệnh thực tế hoặc kết nối API. Không dùng để ra quyết định đầu tư.</p>
-</main>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090d14"><title>VIET AI TRADING</title><style>
+:root{--bg:#090d14;--p:#131c28;--line:#29384b;--gold:#dfb755;--muted:#91a0b4;--green:#32c995;--red:#ff6b78;--txt:#f2f5fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{position:sticky;top:0;background:#090d14f4;border-bottom:1px solid var(--line);padding:16px;z-index:3;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:2px}.brand b{color:var(--gold)}.pill{font-size:10px;color:var(--gold);border:1px solid #80662f;border-radius:20px;padding:7px}main{max-width:950px;margin:auto;padding:14px 13px 90px}.notice{background:#251f13;border:1px solid #80662f;color:#f1d58e;border-radius:13px;padding:12px;line-height:1.5;font-size:13px}h1{font-size:24px;margin:17px 0 5px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.card{background:var(--p);border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}.k{font-size:11px;color:var(--muted)}.v{font-size:22px;font-weight:800;margin:7px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{border:1px solid var(--line);border-radius:20px;padding:5px 8px;color:var(--muted);font-size:10px}.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}button{border:0;border-radius:10px;padding:11px 13px;background:var(--gold);color:#17130a;font-weight:800}.secondary{background:#202b3a;color:white;border:1px solid #39485e}.page{display:none}.page.active{display:block}nav{position:fixed;bottom:0;left:0;right:0;background:#0d131df5;border-top:1px solid var(--line);display:flex;padding:7px 2px calc(7px + env(safe-area-inset-bottom));z-index:4}nav button{background:transparent;color:var(--muted);font-size:10px;flex:1;padding:9px 3px}nav button.active{color:var(--gold)}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted)}a{color:var(--gold)}.empty{padding:14px;text-align:center;color:var(--muted)}.good{color:var(--green)}.bad{color:var(--red)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace;color:#dce4ef}@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head><body><header><div><div class="brand">VIET <b>AI</b> TRADING</div><div class="small muted">MULTI-TIMEFRAME INTELLIGENCE</div></div><div class="pill">KHÔNG DÙNG SSI</div></header><main>
+<div class="notice"><b>PHÂN TÍCH ĐA KHUNG – CHƯA ĐẶT LỆNH</b><br>D1 40% · H1 30% · M15 20% · M5 10%. Quét định kỳ trên máy chủ, cảnh báo kỹ thuật và báo cáo cuối ngày. Dữ liệu Yahoo Finance có thể trễ/thiếu; chưa phải feed realtime được bảo đảm.</div>
+<section id="home" class="page active"><h1>Tổng quan AI</h1><p class="small muted" id="health">Đang kiểm tra máy chủ…</p><div class="grid"><div class="card"><div class="k">Mã đã phân tích</div><div class="v" id="num">—</div></div><div class="card"><div class="k">Tin đã thu thập</div><div class="v" id="nnews">—</div></div><div class="card"><div class="k">Lần quét gần nhất</div><div class="v" id="scan" style="font-size:12px">—</div></div><div class="card"><div class="k">Khung phân tích</div><div class="v">4</div><div class="small muted">D1 · H1 · M15 · M5</div></div></div><div class="card"><div class="row"><h2>Xếp hạng đa khung</h2><button class="secondary" onclick="refreshNow()">Quét lại</button></div><div id="top" class="empty">Đang tải…</div></div></section>
+<section id="stocks" class="page"><h1>Phân tích từng khung</h1><p class="small muted">Điểm tổng hợp dùng trọng số D1 40%, H1 30%, M15 20%, M5 10%. Khung thiếu dữ liệu sẽ không được tính đủ trọng số.</p><div class="card" style="overflow:auto"><table><thead><tr><th>Mã</th><th>Tổng</th><th>D1</th><th>H1</th><th>M15</th><th>M5</th><th>Kết luận</th></tr></thead><tbody id="stockrows"></tbody></table><div id="stockempty" class="empty">Chưa có dữ liệu.</div></div><div class="card"><h2>Ý nghĩa khung thời gian</h2><div class="item"><b>D1</b> – hướng xu thế chính</div><div class="item"><b>H1</b> – xác nhận xu thế trung hạn</div><div class="item"><b>M15</b> – tìm thiết lập</div><div class="item"><b>M5</b> – tinh chỉnh điểm vào tham khảo</div></div></section>
+<section id="news" class="page"><h1>Tin tức đa nguồn</h1><div class="card"><div id="newsrows" class="empty">Đang tải tin…</div></div></section>
+<section id="alerts" class="page"><h1>Cảnh báo trong phiên</h1><p class="small muted">Tạo khi bốn khung có thiết lập tích cực. Không phải khuyến nghị mua tự động.</p><div class="card"><div id="signalrows" class="empty">Chưa có cảnh báo.</div></div></section>
+<section id="report" class="page"><h1>Báo cáo cuối ngày</h1><p class="small muted">Máy chủ dự kiến tạo báo cáo lúc 15:05 giờ Việt Nam mỗi ngày.</p><div class="card"><button onclick="loadReport()">TẢI BÁO CÁO MỚI NHẤT</button><pre id="reporttext">Đang tải…</pre></div></section>
+<section id="about" class="page"><h1>Nguồn và giới hạn</h1><div class="card"><h2>Nguồn giá</h2><p class="small muted">Bản thử nghiệm dùng Yahoo Finance qua mã .VN cho nến 5m, 15m, 60m và 1d. Dữ liệu có thể trễ, thiếu, giới hạn lịch sử hoặc không khả dụng với một số mã. Không bảo đảm realtime.</p><h2>Nguồn tin</h2><p class="small muted">RSS Stockbiz, Vietstock, VnEconomy. Phải tuân thủ điều khoản từng nguồn; chỉ lưu tiêu đề, tóm tắt và liên kết.</p><h2>Thuật toán</h2><p class="small muted">MA20/50, RSI, MACD và mô tả nến cơ bản. Chưa phải mô hình AI học máy; chưa phân tích đầy đủ báo cáo tài chính, định giá, dữ liệu order book. Không đặt lệnh tiền thật.</p><h2>Để dùng chuyên nghiệp</h2><p class="small muted">Cần nhà cung cấp dữ liệu intraday có hợp đồng/giấy phép, database bền vững, giám sát máy chủ và kiểm thử lịch sử.</p></div></section>
+</main><nav><button class="active" onclick="page('home',this)">Tổng quan</button><button onclick="page('stocks',this)">Đa khung</button><button onclick="page('news',this)">Tin tức</button><button onclick="page('alerts',this)">Cảnh báo</button><button onclick="page('report',this)">Báo cáo</button><button onclick="page('about',this)">Nguồn</button></nav>
 <script>
-const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString('vi-VN')+' ₫';
-const symbols=[['VCB',89400],['FPT',132000],['VNM',68400],['SSI',32100],['MBB',25100],['HPG',27600],['MWG',61200],['GAS',78100],['TCB',34800],['DGC',92900]];
-let capital=3000000,cash=capital,positions=[],history=[],running=false,prices={},dayLoss=0,halted=false,tick=0,timer=null;
-symbols.forEach(([s,p])=>prices[s]={price:p,rsi:45+Math.random()*20,trend:0});
-function equity(){return cash+positions.reduce((a,p)=>a+p.qty*prices[p.sym].price,0)}
-function pnl(){return equity()-capital}
-function render(){
- $('equity').textContent=fmt(equity());$('cash').textContent=fmt(cash);$('pnl').textContent=(pnl()>=0?'+':'')+fmt(pnl());$('pnl').className='v '+(pnl()>=0?'green':'red');$('count').textContent=positions.length+' / 3';
- $('aiState').innerHTML=running?'<span class="status on"></span>Đang chạy':halted?'ĐÃ TẠM KHÓA':'<span class="status"></span>Đang tắt';
- $('positions').innerHTML=positions.length?'<div style="overflow-x:auto"><table><tr><th>Mã</th><th>SL</th><th>Giá vốn</th><th>Giá hiện tại</th><th>Lãi/lỗ</th></tr>'+positions.map(p=>{let v=(prices[p.sym].price-p.entry)*p.qty;return `<tr><td><b>${p.sym}</b></td><td>${p.qty}</td><td>${fmt(p.entry)}</td><td>${fmt(prices[p.sym].price)}</td><td class="${v>=0?'green':'red'}">${fmt(v)}</td></tr>`}).join('')+'</table></div>':'<div class="empty">Chưa có vị thế.</div>';
- $('market').innerHTML=symbols.map(([s])=>{let d=prices[s],sig=d.rsi<38?'THEO DÕI MUA':d.rsi>70?'CÂN NHẮC BÁN':'CHỜ';return `<tr><td><b>${s}</b></td><td>${fmt(d.price)}</td><td>${d.rsi.toFixed(0)}</td><td>${sig}</td></tr>`}).join('');
- $('history').innerHTML=history.length?'<div style="overflow-x:auto"><table><tr><th>Thời điểm</th><th>Loại</th><th>Mã</th><th>Giá</th><th>Kết quả</th></tr>'+history.slice().reverse().map(h=>`<tr><td>${h.time}</td><td><span class="tag ${h.side==='MUA'?'buy':'sell'}">${h.side}</span></td><td>${h.sym}</td><td>${fmt(h.price)}</td><td>${h.result===null?'—':fmt(h.result)}</td></tr>`).join('')+'</table></div>':'<div class="empty">Chưa có giao dịch.</div>';
-}
-function log(side,sym,price,result=null,qty=0){history.push({time:new Date().toLocaleTimeString('vi-VN'),side,sym,price,result,qty});}
-function sell(p,reason){let price=prices[p.sym].price,proceeds=price*p.qty,fee=proceeds*.001;cash+=proceeds-fee;let result=(price-p.entry)*p.qty-fee-(p.entry*p.qty*.001);dayLoss+=Math.max(0,-result);log('BÁN',p.sym,price,result,p.qty);positions=positions.filter(x=>x!==p)}
-function buy(sym){if(positions.length>=3)return;let reserve=capital*.5,available=Math.max(0,cash-reserve);let budget=Math.min(capital*.1,available);let price=prices[sym].price,qty=Math.floor(budget/price/100)*100;if(qty<100)return;let cost=qty*price,fee=cost*.001;if(cost+fee>available)return;cash-=cost+fee;positions.push({sym,qty,entry:price});log('MUA',sym,price,null,qty)}
-function step(){
- tick++;
- // Dữ liệu biến động giả lập, chỉ để thử chức năng.
- symbols.forEach(([s])=>{let d=prices[s],shock=(Math.random()-.505)*.012;d.trend=d.trend*.7+shock;d.price=Math.max(1000,Math.round(d.price*(1+d.trend)));d.rsi=Math.max(15,Math.min(85,d.rsi+(Math.random()-.5)*8));});
- if(running&&!halted){
-  for(let p of [...positions]){let change=(prices[p.sym].price-p.entry)/p.entry;if(change<=-Number($('stopLoss').value)/100)sell(p,'Cắt lỗ');else if(change>=Number($('takeProfit').value)/100)sell(p,'Chốt lời');else if(prices[p.sym].rsi>74)sell(p,'Động lượng suy yếu')}
-  if(dayLoss>=Number($('dailyLimit').value)||equity()<=capital*.95){running=false;halted=true;}
-  if(positions.length<3&&cash>capital*.5){let candidates=symbols.map(([s])=>({s,r:prices[s].rsi})).filter(x=>x.r<34&&!positions.some(p=>p.sym===x.s)).sort((a,b)=>a.r-b.r);if(candidates.length)buy(candidates[0].s)}
- }
- render();
-}
-$('start').onclick=()=>{if(halted){alert('AI đang bị khóa do chạm giới hạn rủi ro. Hãy xem lại tài khoản hoặc đặt lại mô phỏng.');return}running=true;render();if(!timer)timer=setInterval(step,3000)};
-$('stop').onclick=()=>{running=false;render()};
-$('apply').onclick=()=>{if(running){alert('Hãy dừng AI trước khi thay đổi vốn.');return}let c=Number($('capital').value);if(!Number.isFinite(c)||c<100000){alert('Vốn không hợp lệ.');return}if(!confirm('Đặt lại toàn bộ tài khoản mô phỏng theo vốn mới?'))return;capital=c;cash=c;positions=[];history=[];dayLoss=0;halted=false;render()};
-$('reset').onclick=()=>{if(!confirm('Xóa toàn bộ lịch sử và đặt lại mô phỏng?'))return;running=false;clearInterval(timer);timer=null;capital=Number($('capital').value)||3000000;cash=capital;positions=[];history=[];dayLoss=0;halted=false;symbols.forEach(([s,p])=>prices[s]={price:p,rsi:50,trend:0});render()};
-$('export').onclick=()=>{let rows=[['time','side','symbol','price','quantity','result'],...history.map(h=>[h.time,h.side,h.sym,h.price,h.qty,h.result??''])];let csv=rows.map(r=>r.join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='viet-ai-trading-paper-log.csv';a.click();URL.revokeObjectURL(a.href)};
-render();
+const $=id=>document.getElementById(id),fmt=n=>Number(n).toFixed(1);
+function page(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');scrollTo(0,0)}
+async function get(p){let r=await fetch(p);if(!r.ok)throw Error(r.status);return r.json()}
+async function load(){try{let [h,s,n,a]=await Promise.all([get('/api/health'),get('/api/analyses'),get('/api/news?limit=60'),get('/api/signals')]);$('health').textContent='Máy chủ đang hoạt động · SSI không kết nối';$('num').textContent=s.length;$('nnews').textContent=n.length;$('scan').textContent=h.last.last_scan?new Date(h.last.last_scan).toLocaleString('vi-VN'):'Đang cập nhật';
+$('top').innerHTML=s.slice(0,6).map(x=>`<div class="item"><div class="row"><b>${x.symbol} · ${fmt(x.score)}/100</b><span class="tag">${x.signal}</span></div>${Object.entries(x.frames).map(([f,v])=>`<span class="tag">${f}: ${fmt(v.score)}</span>`).join('')}<div class="small muted">${Object.values(x.frames).map(v=>v.reason).join(' · ')}</div></div>`).join('')||'Chưa có dữ liệu';$('stockrows').innerHTML=s.map(x=>`<tr><td><b>${x.symbol}</b></td><td>${fmt(x.score)}</td>${['D1','H1','M15','M5'].map(f=>`<td>${x.frames[f]?fmt(x.frames[f].score):'—'}</td>`).join('')}<td>${x.signal}</td></tr>`).join('');$('stockempty').style.display=s.length?'none':'block';
+$('newsrows').innerHTML=n.map(x=>`<div class="item"><b>${x.title}</b><div class="small muted">${x.source} · ${x.published||x.fetched}</div><p class="small">${x.summary||''}</p><a href="${x.link}" target="_blank" rel="noopener">Đọc tại nguồn ↗</a></div>`).join('')||'Chưa có tin';
+$('signalrows').innerHTML=a.map(x=>`<div class="item"><b>${x.symbol} · ${x.kind} · ${fmt(x.score)}/100</b><p class="small">${x.message}</p><div class="small muted">${new Date(x.created).toLocaleString('vi-VN')}</div></div>`).join('')||'Chưa có cảnh báo.';}catch(e){$('health').textContent='Chưa kết nối máy chủ. Hãy triển khai backend trước.';$('top').textContent='Máy chủ chưa hoạt động.'}}
+async function refreshNow(){try{await fetch('/api/refresh',{method:'POST'});alert('Đã yêu cầu quét. Chờ dữ liệu cập nhật.')}catch(e){alert('Chưa kết nối máy chủ.')}}
+async function loadReport(){try{let r=await get('/api/reports/latest');$('reporttext').textContent=r.content}catch(e){$('reporttext').textContent='Chưa kết nối máy chủ.'}}
+load();loadReport();setInterval(load,60000);
 </script></body></html>
